@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>East Texas University - Campus Map</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #1a1d16;
+    color: #e8e6dc;
+  }
+  header {
+    text-align: center;
+    padding: 24px 16px 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: #d8b45a;
+  }
+  header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #9a9584;
+    font-style: italic;
+  }
+  #container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  #mapCol {
+    flex: 2 1 600px;
+    min-width: 300px;
+  }
+  #mapwrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: 1px solid #4a4636;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #mapimg {
+    width: 100%;
+    display: block;
+  }
+  .hotspot {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: rgba(216, 180, 90, 0.85);
+    border: 2px solid #1a1d16;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .hotspot:hover, .hotspot.active {
+    transform: scale(1.35);
+    background: rgba(216, 60, 40, 0.9);
+  }
+  .tooltip {
+    position: absolute;
+    background: rgba(20, 20, 15, 0.95);
+    color: #f0eee0;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -130%);
+    opacity: 0;
+    transition: opacity 0.15s;
+    border: 1px solid #d8b45a;
+  }
+  .tooltip.show { opacity: 1; }
+  #infoCol {
+    flex: 1 1 320px;
+    min-width: 280px;
+    background: #24261e;
+    border: 1px solid #4a4636;
+    border-radius: 6px;
+    padding: 16px;
+    min-height: 420px;
+  }
+  #infoCol img {
+    width: 100%;
+    border-radius: 4px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  #infoCol h2 {
+    margin: 0 0 8px;
+    color: #d8b45a;
+    font-size: 20px;
+  }
+  #infoCol p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #cfccbe;
+    margin: 0;
+  }
+  #infoPlaceholder {
+    color: #7a7666;
+    font-style: italic;
+    font-size: 14px;
+    text-align: center;
+    padding-top: 140px;
+  }
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #6a6656;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>East Texas University</h1>
+  <p>Campus map &mdash; click a building to learn more</p>
+</header>
+<div id="container">
+  <div id="mapCol">
+    <div id="mapwrap">
+      <img id="mapimg" src="campus-map.jpg" alt="ETU campus map">
+    </div>
+  </div>
+  <div id="infoCol">
+    <div id="infoPlaceholder">Select a building on the map</div>
+    <div id="infoContent" style="display:none;">
+      <img id="infoImg" src="" alt="">
+      <h2 id="infoName"></h2>
+      <p id="infoDesc"></p>
+    </div>
+  </div>
+</div>
+<footer>East Texas University &mdash; unofficial campus guide</footer>
+<script>
+const buildings = [{"n": 1, "name": "Aquatics Center", "file": "01_aquatics_center.jpg", "desc": "A huge one-story university aquatics center with a modern facade decorated with granite carvings of sailing ships and divers. An indoor Olympic pool with bleachers and an outdoor recreational pool sit side by side.", "x": 0.2089, "y": 0.3595}, {"n": 2, "name": "Abrimov Building", "file": "02_abrimov_building.jpg", "desc": "A grim, five-story 1949 science building closed and awaiting demolition. Weathered concrete, boarded windows, and faded condemned signage give it an abandoned, institutional feel.", "x": 0.3022, "y": 0.4613}, {"n": 3, "name": "Adam Tate Center", "file": "03_adam_tate_center.jpg", "desc": "A two-story former English building converted into a criminal justice center, with a working courtroom on the first floor.", "x": 0.5667, "y": 0.4613}, {"n": 4, "name": "Barrett Building", "file": "04_barrett_building.jpg", "desc": "A sleek, modern three-story political sciences building, one of the newest on campus, with a small police academy wing and heavy security camera coverage.", "x": 0.3511, "y": 0.2846}, {"n": 5, "name": "Bob Reynolds Center", "file": "05_bob_reynolds_center.jpg", "desc": "A three-story agricultural studies center with a veterinary wing and insectarium, surrounded by greenhouses and open research fields.", "x": 0.5156, "y": 0.1268}, {"n": 6, "name": "Borden Tower", "file": "06_borden_tower.jpg", "desc": "A modern four-story dormitory considered the best on campus, with a first-floor coffee bar and snack shop.", "x": 0.1489, "y": 0.4555}, {"n": 7, "name": "Campus Operations", "file": "07_campus_operations.jpg", "desc": "A utilitarian building housing central utilities, with a small motor pool of maintenance trucks and campus buses parked outside.", "x": 0.6267, "y": 0.3392}, {"n": 8, "name": "Casey Studdard Building", "file": "08_casey_studdard_building.jpg", "desc": "A square, boxy 1970s business building with a bronze statue of its namesake in the entrance plaza.", "x": 0.4989, "y": 0.4017}, {"n": 9, "name": "Edgar Garland Center", "file": "09_edgar_garland_center.jpg", "desc": "A large student center wrapped around an open courtyard, open 24 hours, home to a food court and bookstore.", "x": 0.3222, "y": 0.6446}, {"n": 10, "name": "Edmund Dale Building", "file": "10_edmund_dale_building.jpg", "desc": "A 1950s military sciences building with an attached indoor gun range and armory, fronted by a drill field.", "x": 0.5711, "y": 0.4075}, {"n": 11, "name": "George Danford Dormitory", "file": "11_george_danford_dormitory.jpg", "desc": "A five-story 1990s dormitory, the second-tallest on campus, with a fenced rooftop garden accessible by student ID.", "x": 0.4833, "y": 0.3159}, {"n": 12, "name": "Grendel-Faust Center", "file": "12_grendel_faust_center.jpg", "desc": "A new, sleek science building with glass curtain walls, replacing an older sciences building.", "x": 0.6422, "y": 0.2141}, {"n": 13, "name": "Halloway Suites", "file": "13_halloway_suites.jpg", "desc": "A quaint, two-story women-only dormitory resembling a vintage 1890s bed and breakfast. The most expensive dorm on campus, rumored to be haunted.", "x": 0.4789, "y": 0.6032}, {"n": 14, "name": "Hardy Travis Building", "file": "14_hardy_travis_building.jpg", "desc": "An older building with twelve tall columns reminiscent of a Southern mansion, housing a grand entrance hall with fashion displays.", "x": 0.3378, "y": 0.3326}, {"n": 15, "name": "Hearst Center", "file": "15_hearst_center.jpg", "desc": "A tall, modern art and journalism building with a rounded glass front and a steel beam over the entrance reading SEEK TRUTH.", "x": 0.5289, "y": 0.4613}, {"n": 16, "name": "Lansdale Center", "file": "16_lansdale_center.jpg", "desc": "A language center originally built in the early 1930s with a large round glass rotunda entrance, blending older and modernized construction.", "x": 0.4344, "y": 0.4272}, {"n": 17, "name": "Largent Complex", "file": "17_largent_complex.jpg", "desc": "A brand-new engineering learning building with a high-tech industrial-modern facade and a visible workshop with 3D printers and laser cutters.", "x": 0.3533, "y": 0.4628}, {"n": 18, "name": "Lester Hughes Dormitory", "file": "18_lester_hughes_dormitory.jpg", "desc": "A grim, male-only two-story cinderblock dormitory from the 1940s, boarded up and awaiting demolition.", "x": 0.5744, "y": 0.3435}, {"n": 19, "name": "Linda Kirchman Tower", "file": "19_linda_kirchman_tower.jpg", "desc": "A massive seven-story dormitory tower, the tallest on campus, with dorm doors facing inward around a vast open atrium.", "x": 0.5278, "y": 0.3137}, {"n": 20, "name": "Manuel Travis Dormitory", "file": "20_manuel_travis_dormitory.jpg", "desc": "A four-story dormitory, formerly for athletes, now open to all students, with a workout room on every floor.", "x": 0.4311, "y": 0.3173}, {"n": 21, "name": "Martha Patterson Annex", "file": "21_martha_patterson_annex.jpg", "desc": "A plain classroom and exhibit hall building used for a variety of classes and student exhibitions.", "x": 0.4778, "y": 0.5021}, {"n": 22, "name": "Martha Patterson Center", "file": "22_martha_patterson_center.jpg", "desc": "A three-story liberal arts building with a grand colonnaded front and a wide white granite staircase.", "x": 0.3678, "y": 0.3762}, {"n": 23, "name": "Melinda O'Brien Building", "file": "23_melinda_obrien_building.jpg", "desc": "A very modern physical and life sciences building with clean geometric lines and large windows into its labs.", "x": 0.4344, "y": 0.4017}, {"n": 24, "name": "Morris Center", "file": "24_morris_center.jpg", "desc": "A 1950s education building with a small chapel wing attached and tall lecture-hall windows.", "x": 0.3744, "y": 0.3333}, {"n": 25, "name": "Patrick O'Brien Building", "file": "25_patrick_obrien_building.jpg", "desc": "An oddly shaped 1930s administration building known for its maze-like, asymmetrical hallways and small dark offices.", "x": 0.3911, "y": 0.5508}, {"n": 26, "name": "Pennybacker IT Center", "file": "26_pennybacker_it_center.jpg", "desc": "A squat, bunker-like building with thick concrete walls and few windows, originally built as a server facility.", "x": 0.2578, "y": 0.5275}, {"n": 27, "name": "President's Hall", "file": "27_presidents_hall.jpg", "desc": "A beautiful old Southern plantation-style mansion serving as the university president's residence, flanked by tall pines.", "x": 0.2156, "y": 0.4635}, {"n": 28, "name": "The Quad", "file": "28_the_quad.jpg", "desc": "A grassy quadrangle bordered by four academic buildings, with a stone fountain at its center.", "x": 0.4667, "y": 0.4112}, {"n": 29, "name": "Ravens' Athletic Complex", "file": "29_ravens_athletic_complex.jpg", "desc": "Adjacent softball and baseball fields with matching scoreboards shaped like a giant bird in flight.", "x": 0.1167, "y": 0.3755}, {"n": 30, "name": "Raven's Nest", "file": "30_ravens_nest.jpg", "desc": "A horseshoe-shaped outdoor football stadium built in the 1980s, with a giant raven-shaped scoreboard.", "x": 0.2844, "y": 0.1661}, {"n": 31, "name": "Rockefeller Center", "file": "31_rockefeller_center.jpg", "desc": "A stark 1940s psychology building with a disused bell tower, originally built to train WWII interrogators.", "x": 0.2678, "y": 0.4621}, {"n": 32, "name": "The Roost", "file": "32_the_roost.jpg", "desc": "A brand-new indoor arena for basketball and volleyball, with a small memorial space and bronze raven statue nearby.", "x": 0.1156, "y": 0.2024}, {"n": 33, "name": "Sam Houston Rec Center", "file": "33_sam_houston_rec_center.jpg", "desc": "A renovated recreation center with weight rooms and workout areas on the ground floor and classrooms above.", "x": 0.2267, "y": 0.4141}, {"n": 34, "name": "Sam Houston Annex", "file": "34_sam_houston_annex.jpg", "desc": "A new kinesiology and PE annex attached to the rec center, noticeably larger and more modern than the original building.", "x": 0.5611, "y": 0.2141}, {"n": 35, "name": "Sam Rayburn Library", "file": "35_sam_rayburn_library.jpg", "desc": "A huge 1960s library that has undergone several renovations, mixing older stone construction with modern glass additions.", "x": 0.3144, "y": 0.4061}, {"n": 36, "name": "Shickman Concert Hall", "file": "36_shickman_concert_hall.jpg", "desc": "An oddly shaped concert hall, high in front and sloping low toward the back, with dramatic angular architecture.", "x": 0.4711, "y": 0.5486}, {"n": 37, "name": "Stanbury Hall", "file": "37_stanbury_hall.jpg", "desc": "An unremarkable, quiet two-story dormitory with large rooms. Residents say it feels almost like living alone.", "x": 0.4267, "y": 0.281}, {"n": 38, "name": "Stevens Athletics Hall", "file": "38_stevens_athletics_hall.jpg", "desc": "The newest dormitory on campus, housing athletes and coaches, with a large recreation room and a memorial plaque near the entrance.", "x": 0.4456, "y": 0.2075}, {"n": 39, "name": "Student Wellness Center", "file": "39_student_wellness_center.jpg", "desc": "A small, unassuming health building nicknamed the quack shack, tucked away with a modest entrance.", "x": 0.4711, "y": 0.4599}, {"n": 40, "name": "Whitehall Dormitory", "file": "40_whitehall_dormitory.jpg", "desc": "A three-level 1930s dormitory with exterior stairs, concrete balconies, and a long history of student ghost stories.", "x": 0.58, "y": 0.3195}, {"n": 41, "name": "Wiegel Suites", "file": "41_wiegel_suites.jpg", "desc": "A small apartment-style building for students with families, with a fenced play area behind it.", "x": 0.1444, "y": 0.5297}, {"n": 42, "name": "William Greystone Building", "file": "42_william_greystone_building.jpg", "desc": "A dark, cramped two-story building, one of the oldest on campus, with ivy-covered stone and a windowless basement lab wing.", "x": 0.3922, "y": 0.4621}, {"n": 43, "name": "Zelmanek Center", "file": "43_zelmanek_center.jpg", "desc": "A plain mathematics building with minimal windows, fronted by concrete tables with permanent chess boards.", "x": 0.4978, "y": 0.4279}];
+const wrap = document.getElementById('mapwrap');
+const infoImg = document.getElementById('infoImg');
+const infoName = document.getElementById('infoName');
+const infoDesc = document.getElementById('infoDesc');
+const infoContent = document.getElementById('infoContent');
+const infoPlaceholder = document.getElementById('infoPlaceholder');
+
+let activeDot = null;
+
+buildings.forEach(b => {
+  const dot = document.createElement('div');
+  dot.className = 'hotspot';
+  dot.style.left = (b.x*100) + '%';
+  dot.style.top = (b.y*100) + '%';
+  wrap.appendChild(dot);
+
+  const tip = document.createElement('div');
+  tip.className = 'tooltip';
+  tip.style.left = (b.x*100) + '%';
+  tip.style.top = (b.y*100) + '%';
+  tip.textContent = b.name;
+  wrap.appendChild(tip);
+
+  dot.addEventListener('mouseenter', () => tip.classList.add('show'));
+  dot.addEventListener('mouseleave', () => tip.classList.remove('show'));
+
+  dot.addEventListener('click', () => {
+    if (activeDot) activeDot.classList.remove('active');
+    dot.classList.add('active');
+    activeDot = dot;
+    infoImg.src = 'buildings/' + b.file;
+    infoImg.alt = b.name;
+    infoName.textContent = b.name;
+    infoDesc.textContent = b.desc;
+    infoPlaceholder.style.display = 'none';
+    infoContent.style.display = 'block';
+  });
+});
+</script>
+</body>
+</html>
